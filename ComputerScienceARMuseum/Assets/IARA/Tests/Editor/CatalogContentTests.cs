@@ -55,6 +55,13 @@ namespace Iara.Tests
         [TestCase("unknown-note-source")]
         [TestCase("missing-field-association")]
         [TestCase("changed-mapping")]
+        [TestCase("exhibit-case")]
+        [TestCase("category-case")]
+        [TestCase("marker-case")]
+        [TestCase("model-case")]
+        [TestCase("demo-case")]
+        [TestCase("source-case")]
+        [TestCase("invalid-access-date")]
         public void InvalidContentIsRejected(string defect)
         {
             var data = Catalog();
@@ -65,14 +72,50 @@ namespace Iara.Tests
                 case "missing-creators": item.creators = Array.Empty<string>(); break;
                 case "missing-attribution": item.sources[0].attribution = ""; break;
                 case "bad-url": item.sources[0].url = "javascript:invalid"; break;
-                case "duplicate-source": item.sources[1].sourceId = item.sources[0].sourceId; break;
+                case "duplicate-source":
+                    var duplicate = JsonUtility.FromJson<SourceRecord>(JsonUtility.ToJson(item.sources[0]));
+                    duplicate.url = "https://example.invalid/duplicate-source";
+                    item.sources = item.sources.Concat(new[] { duplicate }).ToArray();
+                    break;
                 case "unknown-note-source": item.editorialNotes[0].sourceIds = new[] { "missing" }; break;
                 case "missing-field-association":
                     foreach (var source in item.sources) source.supports = source.supports.Where(field => field != "impact").ToArray();
                     break;
                 case "changed-mapping": item.markerId = "different-marker"; break;
+                case "exhibit-case": item.exhibitId = item.exhibitId.ToLowerInvariant(); break;
+                case "category-case": item.categoryId = item.categoryId.ToUpperInvariant(); break;
+                case "marker-case": item.markerId = item.markerId.ToUpperInvariant(); break;
+                case "model-case": item.modelKey = item.modelKey.ToUpperInvariant(); break;
+                case "demo-case": item.demoKey = item.demoKey.ToUpperInvariant(); break;
+                case "source-case":
+                    var before = item.sources[0].sourceId;
+                    var after = before.ToLowerInvariant();
+                    item.sources[0].sourceId = after;
+                    foreach (var note in item.editorialNotes) note.sourceIds = note.sourceIds.Select(id => id == before ? after : id).ToArray();
+                    break;
+                case "invalid-access-date": item.sources[0].accessedOn = "2026-02-30"; break;
             }
-            Assert.Throws<FormatException>(() => MuseumCatalog.Parse(JsonUtility.ToJson(data)));
+            var error = Assert.Throws<FormatException>(() => MuseumCatalog.Parse(JsonUtility.ToJson(data)));
+            var expected = defect == "missing-summary" || defect == "missing-attribution" ? "Missing or oversized"
+                : defect == "missing-creators" ? "Creators missing"
+                : defect == "unknown-note-source" ? "Unknown note source"
+                : defect == "missing-field-association" ? "Incomplete source coverage"
+                : defect == "invalid-access-date" ? "Invalid source metadata"
+                : defect == "category-case" ? "pavilion mapping"
+                : defect == "changed-mapping" || defect == "exhibit-case" || defect == "marker-case" || defect == "model-case" || defect == "demo-case" ? "Changed exhibit mapping"
+                : "Invalid or duplicate source";
+            StringAssert.Contains(expected, error.Message, "Reject the isolated defect, not an unrelated condition.");
+        }
+
+        [TestCase("1800-01-01")]
+        [TestCase("2099-12-31")]
+        [TestCase("9999-12-31")]
+        public void AccessDateFormatIsValidatedWithoutDependingOnDeviceClock(string recordedDate)
+        {
+            var data = Catalog();
+            foreach (var item in data.exhibits)
+                foreach (var source in item.sources) source.accessedOn = recordedDate;
+            Assert.DoesNotThrow(() => MuseumCatalog.Parse(JsonUtility.ToJson(data)));
         }
 
         [UnityTest]

@@ -24,7 +24,7 @@ Every exhibit has a nonempty `sources` array. Each source contains:
 - `title` (200), `publisher` (150), `attribution` (300), `locator` (300): nonblank locally stored strings; parentheses give character limits.
 - `url`: absolute HTTPS URL, at most 2000 characters, no credentials or loopback address; unique within an exhibit. The same publication may support multiple exhibits.
 - `sourceType`: `museum`, `primary`, `manufacturer`, or `academic-archive`.
-- `accessedOn`: valid `yyyy-MM-dd`, no later than the current UTC date.
+- `accessedOn`: valid `yyyy-MM-dd`. PowerShell authoring validation rejects dates later than current UTC. Runtime checks format only, so an incorrect offline device clock cannot invalidate bundled source dates.
 - `supports`: nonempty array naming supported historical fields from the table. The union across sources must cover all seven fields.
 
 Every exhibit also has nonempty `editorialNotes`. Each note has `kind` (`scope`, `simplification`, or `uncertainty`), nonblank `text` (400 characters maximum), and nonempty `sourceIds` resolving inside that exhibit. These distinguish the educational outline and selected variant from stronger historical claims.

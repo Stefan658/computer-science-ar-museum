@@ -91,8 +91,8 @@ namespace Iara.Content
                     uri.IsLoopback || !string.IsNullOrEmpty(uri.UserInfo) || !urls.Add(source.url))
                     throw new FormatException("Invalid or duplicate source: " + item.exhibitId);
                 if (!new[] { "museum", "primary", "manufacturer", "academic-archive" }.Contains(source.sourceType) ||
-                    !DateTime.TryParseExact(source.accessedOn, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var accessed) ||
-                    accessed.Date > DateTime.UtcNow.Date || source.supports == null || source.supports.Length == 0)
+                    !DateTime.TryParseExact(source.accessedOn, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
+                    source.supports == null || source.supports.Length == 0)
                     throw new FormatException("Invalid source metadata: " + source.sourceId);
                 foreach (var field in source.supports)
                 {

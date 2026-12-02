@@ -8,6 +8,8 @@ The developer reports design phases P1–P7 as completed and approved, and repos
 
 The catalog contains 3 pavilions, 8 exhibits, and 4 demonstration identifiers. Task I4 populates historical fields, dates with their meaning, contributors, source associations and editorial scope notes. Museum cards display these sections and source titles offline. See the [research ledger](content/sources/HISTORICAL_SOURCES.md), [schema contract](docs/architecture/CATALOG_SCHEMA.md), and [I4 verification](docs/testing/I4_CONTENT.md). Credits, hotspots, final models/markers and demonstrations remain unfinished; I5 supplies eight procedural diagnostic markers and a local reference library, not approved final signage. Keys do not establish that assets exist; model fidelity and media rights still require verification before release.
 
+Post-review stabilization addresses shared XR lifecycle cancellation/reentry, offline source-date validation, canonical identifier parity, and prefab overwrite guards. See the [stabilization record](docs/testing/POST_REVIEW_STABILIZATION.md). Its lifecycle evidence uses a simulated provider and does not establish Android tracking acceptance or implement I6 navigation.
+
 ## Planned exhibits
 
 Pavilions correspond to the catalog's `categories` collection.

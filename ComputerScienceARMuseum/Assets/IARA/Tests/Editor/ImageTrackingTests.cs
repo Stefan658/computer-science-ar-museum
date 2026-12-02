@@ -137,6 +137,8 @@ namespace Iara.Tests
             Assert.That(origin.Camera.GetComponent<ARCameraBackground>().enabled, Is.False);
             var manager = origin.GetComponent<ARTrackedImageManager>();
             Assert.That(manager.enabled, Is.False); Assert.That(manager.referenceLibrary.count, Is.EqualTo(8));
+            var assets = AssetDatabase.LoadAssetAtPath<ImageTrackingAssets>("Assets/IARA/AR/Assets/ImageTrackingAssets.asset");
+            Assert.That(manager.referenceLibrary, Is.SameAs(assets.ReferenceLibrary));
             Assert.That(manager.trackedImagePrefab, Is.Null);
             var session = UnityEngine.Object.FindFirstObjectByType<ARSession>();
             Assert.That(session.enabled, Is.False); Assert.That(session.attemptUpdate, Is.False);

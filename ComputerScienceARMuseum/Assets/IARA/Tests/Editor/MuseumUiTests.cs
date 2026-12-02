@@ -43,8 +43,10 @@ namespace Iara.Tests
         public void InvalidCatalogIsRejected()
         {
             Assert.Throws<FormatException>(() => MuseumCatalog.Parse("{}"));
-            Assert.Throws<FormatException>(() => MuseumCatalog.Parse(
-                "{\"schemaVersion\":2,\"categories\":[{\"categoryId\":\"x\"}],\"exhibits\":[{\"exhibitId\":\"a\",\"title\":\"Title\",\"categoryId\":\"missing\"}]}"));
+            var data = Catalog(); // Keep counts and all other fields valid: isolate category membership.
+            data.exhibits[0].categoryId = "missing";
+            var error = Assert.Throws<FormatException>(() => MuseumCatalog.Parse(JsonUtility.ToJson(data)));
+            StringAssert.Contains("pavilion mapping", error.Message);
         }
 
         [UnityTest]

@@ -38,6 +38,8 @@ Planned flow: Bootstrap → Museum → ARExperience → Museum. Selection crosse
 
 ## Tracking and interaction
 
+Post-review stabilization separates the AR scene adapter from process-wide XR operations. `ArProviderLifecycle` submits a revocable request; `ArLifecycleCoordinator` serializes startup/shutdown and ignores stale completions. A small AR-layer `ArLifecycleRunner` survives scene unload to finish an already-started `ARSession.CheckAvailability` before deinitializing the provider. The worker carries no camera, tracked model or historical content. Scene components disable immediately when their request is released. Re-enabling the same adapter submits a fresh request; no I6 scene navigation is introduced. See [stabilization evidence](../testing/POST_REVIEW_STABILIZATION.md).
+
 Only the selected exhibit's marker may activate its model. At most one AR exhibit model is active, including when multiple markers are visible. A tracked pose drives a model root; user rotation and zoom are applied separately so pose updates do not erase them.
 
 Tracking loss starts a debounce timer with an initial 200 ms target. Reacquisition before expiry cancels the pending hide. Sustained loss hides the model and updates HUD guidance without discarding user rotation/zoom. Reacquiring the same marker restores the model at its tracked pose with those user transforms preserved. Timing must be measured on S21 before finalizing the threshold.

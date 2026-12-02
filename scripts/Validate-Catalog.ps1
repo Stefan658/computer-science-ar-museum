@@ -83,7 +83,7 @@ Check-Unique $exhibits "modelKey"
 
 $categoryIds = @($categories | ForEach-Object { $_.categoryId })
 foreach ($category in $categories) {
-    if ($category.categoryId -notin @('cryptography','early-computing','personal-computing') -or
+    if ($category.categoryId -cnotin @('cryptography','early-computing','personal-computing') -or
         -not (Test-Text $category.title 150) -or -not (Test-Number $category.displayOrder) -or $category.displayOrder -lt 1) {
         Add-Error 'Invalid pavilion metadata'
     }
@@ -91,7 +91,7 @@ foreach ($category in $categories) {
 
 foreach ($exhibit in $exhibits) {
     $id = $exhibit.exhibitId
-    if (-not $expected.ContainsKey([string]$id)) { Add-Error "Unknown exhibit: $id" }
+    if ([string]$id -cnotin @($expected.Keys)) { Add-Error "Unknown exhibit: $id" }
     else {
         $mappingFields = @('categoryId','markerId','modelKey','demoKey')
         for ($index=0; $index -lt $mappingFields.Count; $index++) {
@@ -106,7 +106,7 @@ foreach ($exhibit in $exhibits) {
         }
     }
 
-    if ($exhibit.categoryId -notin $categoryIds) {
+    if ($exhibit.categoryId -cnotin $categoryIds) {
         Add-Error "${id}: unknown category"
     }
 
@@ -149,7 +149,7 @@ foreach ($exhibit in $exhibits) {
             $limit = if ($field -eq 'sourceId') {64} elseif ($field -eq 'title') {200} elseif ($field -eq 'publisher') {150} elseif ($field -eq 'url') {2000} else {300}
             if (-not (Test-Text $source.$field $limit)) { Add-Error "${id}: missing/invalid source $field" }
         }
-        if ([string]$source.sourceId -notmatch ('^' + [regex]::Escape([string]$id) + '-S[1-9][0-9]*$') -or $source.sourceId -cin $sourceIds) { Add-Error "${id}: invalid/duplicate sourceId" }
+        if ([string]$source.sourceId -cnotmatch ('^' + [regex]::Escape([string]$id) + '-S[1-9][0-9]*$') -or $source.sourceId -cin $sourceIds) { Add-Error "${id}: invalid/duplicate sourceId" }
         $sourceIds += $source.sourceId
         $uri = $null
         if (-not [Uri]::TryCreate([string]$source.url, [UriKind]::Absolute, [ref]$uri) -or

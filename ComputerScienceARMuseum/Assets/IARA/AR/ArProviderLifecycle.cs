@@ -1,12 +1,11 @@
-using System.Collections;
+using System;
 using Iara.Application;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
-using UnityEngine.XR.Management;
 
 namespace Iara.AR
 {
-    // The AR scene owns manual initialization; global automatic startup stays disabled.
+    // Scene adapter only. Shared asynchronous XR work belongs to ArLifecycleRunner.
     public sealed class ArProviderLifecycle : MonoBehaviour
     {
         [SerializeField] private ARSession session;
@@ -16,59 +15,67 @@ namespace Iara.AR
         [SerializeField] private ArTrackingController controller;
         [SerializeField] private ARInputManager inputManager;
         public void ConfigureInput(ARInputManager input) { inputManager = input; }
-        private XRManagerSettings manager;
-        private bool ownsLoader;
+        private ArLifecycleCoordinator injectedCoordinator;
+        private ArLifecycleCoordinator.Request request;
+        private bool started;
+        public string InitializationError { get; private set; }
         public void Configure(ARSession value, ARTrackedImageManager imageManager, ARCameraManager camera,
             ARCameraBackground cameraBackground, ArTrackingController tracking)
         { session = value; images = imageManager; cameraManager = camera; background = cameraBackground; controller = tracking; }
-        private IEnumerator Start()
+        public void ConfigureCoordinator(ArLifecycleCoordinator coordinator)
         {
-            if (UnityEngine.Application.isEditor)
-            { controller.SetProviderStatus("Editor / simulated observations only; no camera tracking."); yield break; }
-            if (UnityEngine.Application.platform != RuntimePlatform.Android)
-            { controller.SetProviderStatus("The configured AR provider requires Android."); yield break; }
-            while (string.IsNullOrEmpty(ExhibitSelection.ExhibitId)) yield return null;
-            if (controller.State == null) yield break;
-            manager = XRGeneralSettings.Instance != null ? XRGeneralSettings.Instance.Manager : null;
-            if (manager == null) { controller.SetProviderStatus("XR configuration unavailable."); yield break; }
-            if (manager.activeLoader == null)
-            {
-                ownsLoader = true;
-                controller.SetProviderStatus("Starting local ARCore provider...");
-                yield return manager.InitializeLoader();
-            }
-            if (manager.activeLoader == null)
-            { controller.SetProviderStatus("ARCore could not initialize. Check device support and prerequisites."); yield break; }
-            session.attemptUpdate = false;
-            yield return ARSession.CheckAvailability();
-            if (ARSession.state != ARSessionState.Ready && ARSession.state != ARSessionState.SessionInitializing && ARSession.state != ARSessionState.SessionTracking)
-            { controller.SetProviderStatus("AR support unavailable. Provision ARCore before offline use."); yield break; }
-#if UNITY_ANDROID && !UNITY_EDITOR
-            if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Camera))
-            {
-                UnityEngine.Android.Permission.RequestUserPermission(UnityEngine.Android.Permission.Camera);
-                var timeout = Time.realtimeSinceStartupAsDouble + 30;
-                while (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Camera) && Time.realtimeSinceStartupAsDouble < timeout)
-                    yield return null;
-                if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission(UnityEngine.Android.Permission.Camera))
-                { controller.SetProviderStatus("Camera permission is required. Grant it in Android settings and reopen AR."); yield break; }
-            }
-#endif
-            manager.StartSubsystems();
-            if (inputManager != null) inputManager.enabled = true;
-            cameraManager.enabled = true; background.enabled = true; images.enabled = true; session.enabled = true;
-            controller.SetProviderStatus("");
+            if (isActiveAndEnabled) throw new InvalidOperationException("Configure an inactive lifecycle component.");
+            injectedCoordinator = coordinator;
         }
-        private void OnDisable()
+        private void Start() { started = true; BeginRequest(); }
+        private void OnEnable()
         {
-            StopAllCoroutines();
+            ExhibitSelection.Changed += OnSelectionChanged;
+            if (started) BeginRequest();
+        }
+        private void OnSelectionChanged() { if (started) BeginRequest(); }
+        private void BeginRequest()
+        {
+            if (request != null && !request.Completed) return;
+            InitializationError = null;
+            if (session == null || images == null || cameraManager == null || background == null || inputManager == null || controller == null || !controller.IsReady)
+            {
+                InitializationError = "AR scene dependencies are missing or unavailable.";
+                if (controller != null) controller.SetProviderStatus(InitializationError);
+                DisableComponents();
+                return;
+            }
+            session.attemptUpdate = false;
+            if (injectedCoordinator == null && UnityEngine.Application.isEditor)
+            { controller.SetProviderStatus("Editor / simulated observations only; no camera tracking."); return; }
+            if (injectedCoordinator == null && UnityEngine.Application.platform != RuntimePlatform.Android)
+            { controller.SetProviderStatus("The configured AR provider requires Android."); return; }
+            var coordinator = injectedCoordinator ?? ArLifecycleRunner.Coordinator;
+            request = coordinator.Acquire(
+                () => this != null && isActiveAndEnabled && controller != null && controller.IsReady && !string.IsNullOrEmpty(ExhibitSelection.ExhibitId),
+                EnableComponents, DisableComponents,
+                message => { if (this != null && isActiveAndEnabled && controller != null) controller.SetProviderStatus(message); });
+        }
+        private void EnableComponents()
+        {
+            if (this == null || !isActiveAndEnabled) return;
+            inputManager.enabled = true;
+            cameraManager.enabled = true; background.enabled = true; images.enabled = true; session.enabled = true;
+        }
+        private void DisableComponents()
+        {
             if (images != null) images.enabled = false;
             if (session != null) session.enabled = false;
             if (background != null) background.enabled = false;
             if (cameraManager != null) cameraManager.enabled = false;
             if (inputManager != null) inputManager.enabled = false;
-            if (ownsLoader && manager != null) { manager.StopSubsystems(); manager.DeinitializeLoader(); }
-            ownsLoader = false;
+        }
+        private void OnDisable()
+        {
+            ExhibitSelection.Changed -= OnSelectionChanged;
+            request?.Release();
+            request = null;
+            DisableComponents();
         }
     }
 }

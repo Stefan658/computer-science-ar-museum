@@ -23,6 +23,7 @@ namespace Iara.AR
         public string StatusMessage { get; private set; } = "Scanning / select an exhibit before starting AR.";
         public event Action StatusChanged;
         public ImageTrackingState State => state;
+        public bool IsReady => state != null && visual != null;
         public Transform UserTransform => userTransform;
         public GameObject Visualization => visual;
         public void Configure(TextAsset catalog, ImageTrackingAssets assetReferences, ARTrackedImageManager manager,
@@ -33,17 +34,21 @@ namespace Iara.AR
         {
             try
             {
+                if (catalogAsset == null || imageManager == null || poseRoot == null || userTransform == null)
+                    throw new FormatException("AR scene dependencies are missing.");
                 var catalog = MuseumCatalog.Parse(catalogAsset.text);
                 var map = new MarkerMap(catalog);
                 if (assets == null || assets.ReferenceLibrary == null || assets.ReferenceLibrary.count != catalog.exhibits.Length || assets.DiagnosticPrefab == null)
                     throw new FormatException("Tracking assets are incomplete.");
+                if (!ReferenceEquals(imageManager.referenceLibrary, assets.ReferenceLibrary))
+                    throw new FormatException("The tracked-image manager must reference the registered image library.");
                 var names = new HashSet<string>();
                 foreach (var image in assets.ReferenceLibrary)
                     if (!map.TryGetExhibit(image.name, out _) || !names.Add(image.name) || !image.specifySize || image.width <= 0)
                         throw new FormatException("Invalid reference image mapping.");
-                state = new ImageTrackingState(map);
                 visual = Instantiate(assets.DiagnosticPrefab, userTransform);
                 visual.SetActive(false);
+                state = new ImageTrackingState(map);
             }
             catch (Exception exception)
             {
@@ -53,7 +58,7 @@ namespace Iara.AR
         }
         private void OnEnable()
         {
-            if (state == null) return;
+            if (!IsReady) return;
             imageManager.trackablesChanged.AddListener(OnImagesChanged);
             ExhibitSelection.Changed += OnSelectionChanged;
             OnSelectionChanged();

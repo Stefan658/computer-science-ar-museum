@@ -63,6 +63,8 @@ namespace Iara.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Exit Play Mode before building Museum UI.");
             font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
             if (font == null) throw new InvalidOperationException("Run IARA/Museum/1. Import bundled TMP essentials first.");
+            RequireCompatiblePrefab<PavilionFilterView>(Prefabs + "/PavilionFilter.prefab");
+            RequireCompatiblePrefab<ExhibitCardView>(Prefabs + "/ExhibitCard.prefab");
             var scene = SceneManager.GetSceneByPath(ScenePath);
             var openedHere = !scene.isLoaded;
             if (openedHere) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
@@ -165,6 +167,8 @@ namespace Iara.Editor
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Exit Play Mode before applying layout changes.");
+            if (RequireCompatiblePrefab<ExhibitCardView>(Prefabs + "/ExhibitCard.prefab") == null)
+                throw new InvalidOperationException("The existing ExhibitCard prefab is required for a layout correction.");
             var scene = SceneManager.GetSceneByPath(ScenePath);
             var openedHere = !scene.isLoaded;
             if (openedHere) scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
@@ -229,7 +233,7 @@ namespace Iara.Editor
         private static PavilionFilterView CreateFilterPrefab()
         {
             var path = Prefabs + "/PavilionFilter.prefab";
-            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponent<PavilionFilterView>();
+            var existing = RequireCompatiblePrefab<PavilionFilterView>(path);
             if (existing != null) return existing;
             var root = Rect("PavilionFilter", null);
             var image = Image(root, Panel); var button = root.gameObject.AddComponent<Button>(); Style(button, image);
@@ -245,7 +249,7 @@ namespace Iara.Editor
         private static ExhibitCardView CreateCardPrefab()
         {
             var path = Prefabs + "/ExhibitCard.prefab";
-            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path)?.GetComponent<ExhibitCardView>();
+            var existing = RequireCompatiblePrefab<ExhibitCardView>(path);
             if (existing != null) return existing;
             var root = Rect("ExhibitCard", null); Image(root, Panel);
             ConstrainWidth(root);
@@ -266,6 +270,15 @@ namespace Iara.Editor
             var prefab = PrefabUtility.SaveAsPrefabAsset(root.gameObject, path);
             UnityEngine.Object.DestroyImmediate(root.gameObject);
             return prefab.GetComponent<ExhibitCardView>();
+        }
+
+        public static T RequireCompatiblePrefab<T>(string path) where T : Component
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var component = asset != null ? asset.GetComponent<T>() : null;
+            if (component == null && (asset != null || File.Exists(path) || File.Exists(path + ".meta")))
+                throw new InvalidOperationException("Existing incompatible prefab preserved: " + path);
+            return component;
         }
 
         private static RectTransform Rect(string name, Transform parent)
