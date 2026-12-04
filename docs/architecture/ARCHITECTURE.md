@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the approved direction and implemented foundations. I2 adds Unity scaffolding/configuration; I3 implements Museum UI; I4 populates historical content; I5 adds diagnostic image tracking. I6 implements scene navigation and lifecycle handoff; [I6 evidence](../testing/I6_NAVIGATION.md) separates Editor simulation from hardware acceptance. Gestures, historical models, hotspots and demonstrations remain planned. See [project status](../../README.md) and [acceptance criteria](../design/ACCEPTANCE_CRITERIA.md).
+This document describes the approved direction and implemented foundations. I2 adds Unity scaffolding/configuration; I3 implements Museum UI; I4 populates historical content; I5 adds image tracking; I6 implements navigation/lifecycle handoff. I7 adds a reusable model registry and gesture controls with an existing educational Enigma approximation; [I7 evidence](../testing/I7_MODELS.md) separates simulation from device acceptance. Final historical models, hotspots and demonstrations remain planned. See [project status](../../README.md) and [acceptance criteria](../design/ACCEPTANCE_CRITERIA.md).
 
 ## Four layers
 
@@ -13,7 +13,7 @@ This document describes the approved direction and implemented foundations. I2 a
 
 Presentation calls Application. Application consumes Content and coordinates AR through contracts. AR may use Content asset mappings but does not control catalog navigation. Unity composition wires these boundaries; exact classes, assembly layout, and loader choices remain implementation decisions.
 
-I3 implements the first three non-AR boundaries through `Iara.Presentation`, `Iara.Application`, and `Iara.Content` assemblies. `MuseumScreen` binds serialized uGUI/TMP references, `MuseumState` owns category/expansion state without UI dependencies, and `MuseumCatalog` parses the existing TextAsset. I4 extends Content validation and Presentation binding for historical sections and locally stored source titles; Application state and AR remain unchanged. UI prefab references are serialized on the scene component. I5 adds the shared tracking registry described below; the final per-exhibit historical-model registry remains planned.
+I3 implements the first three non-AR boundaries through `Iara.Presentation`, `Iara.Application`, and `Iara.Content` assemblies. `MuseumScreen` binds serialized uGUI/TMP references, `MuseumState` owns category/expansion state without UI dependencies, and `MuseumCatalog` parses the existing TextAsset. I4 extends Content validation and Presentation binding for historical sections and locally stored source titles; Application state and AR remain unchanged. UI prefab references are serialized on the scene component. I5 adds the shared tracking registry described below; I7 adds the model-key registry described below; final historical assets remain planned.
 
 ## Scenes
 
@@ -37,7 +37,7 @@ Application defines `INavigationContent`, `IMuseumScene`, `IArScene` and scene-l
 
 - JSON owns stable `exhibitId`, `categoryId`, `markerId`, `modelKey`, optional `demoKey`, editorial text, dates and their meaning, creators, sources, credits, fidelity labels, hotspots, and initial scale/orientation metadata. The current schema is [version 2](CATALOG_SCHEMA.md), with per-field source associations and explicit editorial scope notes.
 - Pavilions map to JSON categories: `cryptography`, `early-computing`, and `personal-computing`.
-- Exhibit registry ScriptableObjects will map stable keys to Unity asset references: one main prefab and one unique reference image per exhibit, plus applicable demonstration assets/components. No final per-exhibit model/demo registry exists yet. The I5 tracking registry holds the image library and shared diagnostic prefab; rendering/XR configuration assets serve a separate purpose.
+- The I7 model registry maps stable model keys to Unity prefabs, fidelity labels and base transforms. It currently registers only the Enigma approximation; other keys use diagnostic fallback. Final model assets and demonstration bindings remain planned. The I5 tracking registry holds the image library and shared diagnostic prefab; rendering/XR configuration assets serve a separate purpose.
 - JSON keys alone are not Unity asset references. All eight entries must resolve locally; unknown or missing mappings must produce a controlled error rather than display the wrong model.
 - Initial metadata scale/orientation establishes a model baseline. User zoom/rotation is separate session state; resetting restores that baseline.
 - Packaging must include JSON, models, images, educational resources, and attribution. Task I2 places a byte-identical JSON TextAsset copy under `Assets/IARA/Content/Resources/`; I3 reads this asset through a serialized scene reference. Synchronization with the repository source is manual, with I4 hash validation and a Unity GUID/byte regression test. I4 bundles citation metadata without fetching URLs. Packaging of other exhibit assets remains to be designed and must work on Android without network access.
@@ -48,9 +48,11 @@ Post-review stabilization separates the AR scene adapter from process-wide XR op
 
 Only the selected exhibit's marker may activate its model. At most one AR exhibit model is active, including when multiple markers are visible. A tracked pose drives a model root; user rotation and zoom are applied separately so pose updates do not erase them.
 
+I7 Content `ExhibitModelRegistry` resolves the unchanged `modelKey` to a prefab, fidelity label and base transform. AR `ExhibitModelPresenter` chooses one model or an explicit diagnostic fallback; seven exhibits remain future external-asset integration targets. The hierarchy is tracked pose → model base → user transform → prefab. Application `ModelTransformState` and `ModelGestureState` own bounded transform/contact policy; Presentation `ModelGestureInput` polls the installed Input System and raycasts UI. `ModelControls` binds Reset/fidelity text, while `UiGestureGuard` cancels drag and multi-touch button clicks. No AR/provider reference is added to Presentation. See [model contract and provenance](../design/MODELS.md).
+
 Tracking loss starts a debounce timer with an initial 200 ms target. Reacquisition before expiry cancels the pending hide. Sustained loss hides the model and updates HUD guidance without discarding user rotation/zoom. Reacquiring the same marker restores the model at its tracked pose with those user transforms preserved. Timing must be measured on S21 before finalizing the threshold.
 
-Swipe rotates, pinch zooms within bounds to be defined during implementation, and reset restores the selected model's default transform. UI touches must not also manipulate the model. Hotspots and four planned demonstrations are driven by the selected exhibit; their educational scripts require source verification.
+Swipe rotates, pinch zooms within configurable I7 user-scale bounds (default 0.5–2), and reset restores the selected model's default transform. UI touches must not also manipulate the model. Hotspots and four planned demonstrations are driven by the selected exhibit; their educational scripts require source verification.
 
 ## Offline and platform constraints
 

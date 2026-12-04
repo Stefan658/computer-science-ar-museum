@@ -45,12 +45,12 @@ namespace Iara.Presentation
                 AddSection(sections, note.kind == "simplification" ? "Educational simplification" : note.kind == "uncertainty" ? "Uncertainty" : "Scope note", note.text);
             var references = exhibit.sources.Select((source, index) => "[" + (index + 1) + "] " + source.publisher + ": " + source.title);
             AddSection(sections, "Sources (stored offline)", string.Join("\n", references));
-            AddSection(sections, "Availability", "Final 3D models, gestures and educational demonstrations are not available yet.");
+            AddSection(sections, "Availability", "AR offers an educational Enigma approximation or an explicit diagnostic fallback, with rotation, zoom and reset. Final historical models and demonstrations are not available yet.");
             details.text = sections.Count == 0 ? "Historical details are not yet available in this draft catalog." : string.Join("\n\n", sections);
             expandedBody.SetActive(expanded);
             toggleLabel.text = expanded ? "Close details  -" : "Explore details  +";
             viewInAr.interactable = arAvailable && onViewAr != null;
-            viewInAr.GetComponentInChildren<TMP_Text>().text = viewInAr.interactable ? "View in AR / diagnostic" : "AR unavailable";
+            viewInAr.GetComponentInChildren<TMP_Text>().text = viewInAr.interactable ? "View in AR" : "AR unavailable";
             viewInAr.onClick.RemoveAllListeners();
             if (onViewAr != null) viewInAr.onClick.AddListener(() => onViewAr());
             toggle.onClick.RemoveAllListeners();

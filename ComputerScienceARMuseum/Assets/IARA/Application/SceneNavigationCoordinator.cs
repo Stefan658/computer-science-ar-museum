@@ -76,7 +76,7 @@ namespace Iara.Application
             Visit = museum.CaptureVisit();
             ExhibitSelection.Select(Catalog, id); // Handoff occurs before starting any scene load.
             transitioning = true; returnQueued = false;
-            SetState(NavigationState.LoadingAR, "Opening AR diagnostics...");
+            SetState(NavigationState.LoadingAR, "Opening the AR exhibit...");
             StartCoroutine(EnterAr());
             return true;
         }
@@ -109,7 +109,7 @@ namespace Iara.Application
                 yield break;
             }
             transitioning = false;
-            SetState(NavigationState.ARExperience, "AR diagnostics only / final models and demonstrations are unavailable.");
+            SetState(NavigationState.ARExperience, "Educational approximation or diagnostic fallback / demonstrations unavailable.");
         }
         private IEnumerator LeaveAr()
         {
@@ -129,7 +129,7 @@ namespace Iara.Application
             if (loaded) yield return WaitForSceneReady(true);
             transitioning = false; returnQueued = false;
             if (loaded && State != NavigationState.Error)
-            { SetState(NavigationState.Museum, museumNotice ?? "Offline collection / diagnostic AR available for registered exhibits."); museumNotice = null; }
+            { SetState(NavigationState.Museum, museumNotice ?? "Offline collection / AR available for registered exhibits."); museumNotice = null; }
             else Changed?.Invoke();
         }
         private IEnumerator LoadScene(string name, Action<bool> completed)

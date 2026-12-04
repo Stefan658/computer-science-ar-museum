@@ -37,9 +37,11 @@ Prerequisites: all eight approved marker images, their recorded physical sizes, 
 | ID | Test and expected result |
 | --- | --- |
 | GES-01 | Swipe over the model interaction area. User rotation changes while the tracked pose remains controlled by tracking. |
-| GES-02 | Pinch inward/outward. Scale changes smoothly within documented positive minimum/maximum bounds; it never becomes zero, negative, or non-finite. Bounds must be defined before this test can pass. |
+| GES-02 | Pinch inward/outward. Uniform user scale remains finite and within configured limits (I7 defaults: 0.5–2, reset 1), including overshoot and contact-count changes. Registry base scale is separate. |
 | GES-03 | Rotate and zoom, then reset. Default user rotation/zoom is restored relative to the exhibit's configured initial orientation/scale without moving the tracking root away from the marker. |
 | GES-04 | Tap/drag HUD controls or information panels. UI actions do not also rotate/zoom the model. Repeat after tracking loss and reacquisition. |
+
+[I7 verification](../testing/I7_MODELS.md) records component/contact simulation and portrait geometry checks. Final gesture acceptance still requires physical touchscreen/ARCore verification; no Android result is implied by Editor tests.
 
 ## Educational interactions and content
 

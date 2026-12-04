@@ -15,6 +15,7 @@ namespace Iara.Presentation
         public void Configure(TMP_Text label, Button button, bool entry) { status = label; museumButton = button; bootstrap = entry; }
         private void Start()
         {
+            UiGestureGuard.Attach(museumButton);
             navigation = SceneNavigationCoordinator.Instance;
             museumButton.onClick.AddListener(ReturnToMuseum);
             if (navigation != null) navigation.Changed += Refresh;

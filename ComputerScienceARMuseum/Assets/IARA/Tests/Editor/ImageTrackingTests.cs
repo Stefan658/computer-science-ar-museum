@@ -167,7 +167,7 @@ namespace Iara.Tests
                 controller.ApplyObservation("selected", record.markerId, true, pose, now);
                 Assert.That(controller.Visualization.activeSelf, Is.True);
                 StringAssert.Contains("Detected / " + record.exhibitId, label.text);
-                var poseRoot = controller.UserTransform.parent;
+                var poseRoot = controller.TrackedPose;
                 Assert.That(poseRoot.position, Is.EqualTo(pose.position));
                 Assert.That(Quaternion.Angle(poseRoot.rotation, pose.rotation), Is.LessThan(0.01f));
                 var rotation = Quaternion.Euler(0, 47, 0); var scale = Vector3.one * 1.7f;
@@ -184,6 +184,7 @@ namespace Iara.Tests
                 now += 2;
             }
             ExhibitSelection.Clear(); Assert.That(controller.Visualization.activeSelf, Is.False);
+            yield return null; // Allow superseded inactive model instances to finish deferred destruction.
             Assert.That(controller.GetComponentsInChildren<MeshRenderer>(true).Length, Is.EqualTo(1));
             LogAssert.NoUnexpectedReceived();
             yield return new ExitPlayMode();
