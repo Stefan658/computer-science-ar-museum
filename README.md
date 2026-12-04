@@ -4,7 +4,7 @@ IARA is a university master's project for an educational, offline-first Android 
 
 ## Current status
 
-The developer reports design phases P1–P7 as completed and approved, and repository audit #001 as approved. Task I2 initialized the Unity project in `ComputerScienceARMuseum/`; see the [setup record](docs/testing/I2_SETUP.md). Unity Editor `6000.3.27f1` and Android tooling are installed. Task I3 adds a Museum UI foundation with local catalog loading, pavilion filtering, expandable cards, scrolling, and an About view; see [I3 verification and GUI checks](docs/testing/I3_MUSEUM_UI.md). Open the Museum scene directly to use it. I5 adds an AR image-tracking foundation with diagnostic visuals; see [I5 verification](docs/testing/I5_AR_FOUNDATION.md). Bootstrap flow, Museum-to-AR navigation, final models, hotspots, demonstrations and gestures remain unimplemented.
+The developer reports design phases P1–P7 as completed and approved, and repository audit #001 as approved. Task I2 initialized the Unity project in `ComputerScienceARMuseum/`; see the [setup record](docs/testing/I2_SETUP.md). Unity Editor `6000.3.27f1` and Android tooling are installed. I3 adds Museum catalog UI; see [I3 verification](docs/testing/I3_MUSEUM_UI.md). I5 adds diagnostic image tracking; see [I5 verification](docs/testing/I5_AR_FOUNDATION.md). I6 adds Bootstrap → Museum → ARExperience → Museum navigation and lifecycle coordination; see [I6 behavior and verification](docs/testing/I6_NAVIGATION.md). Start from Bootstrap for navigation. Direct Museum/ARExperience previews remain available without a navigation service. Final models, hotspots, demonstrations and gestures remain unimplemented.
 
 The catalog contains 3 pavilions, 8 exhibits, and 4 demonstration identifiers. Task I4 populates historical fields, dates with their meaning, contributors, source associations and editorial scope notes. Museum cards display these sections and source titles offline. See the [research ledger](content/sources/HISTORICAL_SOURCES.md), [schema contract](docs/architecture/CATALOG_SCHEMA.md), and [I4 verification](docs/testing/I4_CONTENT.md). Credits, hotspots, final models/markers and demonstrations remain unfinished; I5 supplies eight procedural diagnostic markers and a local reference library, not approved final signage. Keys do not establish that assets exist; model fidelity and media rights still require verification before release.
 
@@ -37,7 +37,7 @@ Pavilions correspond to the catalog's `categories` collection.
 
 ## Architecture
 
-Four planned layers separate Presentation, Application, AR, and Content responsibilities. Three planned scenes are `Bootstrap`, `Museum`, and `ARExperience`. See [architecture](docs/architecture/ARCHITECTURE.md) and [acceptance criteria](docs/design/ACCEPTANCE_CRITERIA.md).
+Four layers separate Presentation, Application, AR, and Content responsibilities. The three configured scenes are `Bootstrap`, `Museum`, and `ARExperience`. See [architecture](docs/architecture/ARCHITECTURE.md) and [acceptance criteria](docs/design/ACCEPTANCE_CRITERIA.md).
 
 ## Repository structure
 
@@ -50,7 +50,7 @@ Four planned layers separate Presentation, Application, AR, and Content responsi
 | `assets-source/{markers,models,references}/` | Reserved source asset directories; currently empty |
 | [scripts/Validate-Catalog.ps1](scripts/Validate-Catalog.ps1) | Draft/Content/Release validator, including bundled-byte checks |
 | [scripts/Test-CatalogValidation.ps1](scripts/Test-CatalogValidation.ps1) | Valid-content and invalid-fixture checks |
-| `ComputerScienceARMuseum/` | Unity project with Museum UI foundation; Bootstrap and ARExperience remain scaffolding |
+| `ComputerScienceARMuseum/` | Unity project with catalog UI, Bootstrap navigation and diagnostic AR scene |
 | `docs/architecture/` | Architecture documentation |
 | `docs/design/` | Design and acceptance documentation |
 | `docs/testing/` | Setup records, UI verification, file inventories, and remaining manual checks |

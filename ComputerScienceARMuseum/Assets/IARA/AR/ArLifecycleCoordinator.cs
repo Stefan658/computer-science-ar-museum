@@ -23,6 +23,7 @@ namespace Iara.AR
             internal Action<string> Report;
             internal bool Cancelled, Enabled;
             public bool Completed { get; internal set; }
+            public Exception CleanupError { get; internal set; }
             public long Revision { get; internal set; }
             public void Release()
             {
@@ -81,9 +82,9 @@ namespace Iara.AR
                     }
                     var wasCurrent = Current(request);
                     try { request.Release(); }
-                    catch (Exception exception) { failure = failure ?? exception; }
+                    catch (Exception exception) { request.CleanupError = exception; failure = failure ?? exception; }
                     try { provider.Shutdown(); }
-                    catch (Exception exception) { failure = failure ?? exception; }
+                    catch (Exception exception) { request.CleanupError = request.CleanupError ?? exception; failure = failure ?? exception; }
                     request.Completed = true; active = null;
                     if (failure != null && wasCurrent && request.Revision == Revision) request.Report("AR unavailable: " + failure.Message);
                 }

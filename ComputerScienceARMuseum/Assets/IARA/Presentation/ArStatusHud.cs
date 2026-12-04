@@ -9,6 +9,7 @@ namespace Iara.Presentation
         [SerializeField] private MonoBehaviour statusSource;
         [SerializeField] private TMP_Text label;
         private IArStatusSource source;
+        public TMP_Text StatusLabel => label;
         public void Configure(MonoBehaviour value, TMP_Text text) { statusSource = value; label = text; }
         private void OnEnable()
         {

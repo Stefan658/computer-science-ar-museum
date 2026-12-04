@@ -36,7 +36,8 @@ namespace Iara.AR
             {
                 if (catalogAsset == null || imageManager == null || poseRoot == null || userTransform == null)
                     throw new FormatException("AR scene dependencies are missing.");
-                var catalog = MuseumCatalog.Parse(catalogAsset.text);
+                var navigation = SceneNavigationCoordinator.Instance;
+                var catalog = navigation != null && navigation.Catalog != null ? navigation.Catalog : MuseumCatalog.Parse(catalogAsset.text);
                 var map = new MarkerMap(catalog);
                 if (assets == null || assets.ReferenceLibrary == null || assets.ReferenceLibrary.count != catalog.exhibits.Length || assets.DiagnosticPrefab == null)
                     throw new FormatException("Tracking assets are incomplete.");

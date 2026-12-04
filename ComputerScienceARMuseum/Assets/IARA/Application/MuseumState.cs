@@ -24,6 +24,15 @@ namespace Iara.Application
             Changed?.Invoke();
         }
         public bool IsExpanded(string id) => expanded.Contains(id);
+        public string[] ExpandedIds => expanded.ToArray();
+        public void Restore(string category, IEnumerable<string> expandedIds)
+        {
+            if (category == null || (category != "" && !catalog.categories.Any(item => item.categoryId == category)))
+                throw new ArgumentException("Unknown saved pavilion.");
+            var ids = expandedIds?.ToArray() ?? Array.Empty<string>();
+            if (ids.Any(id => !catalog.exhibits.Any(item => item.exhibitId == id))) throw new ArgumentException("Unknown saved exhibit.");
+            CategoryId = category; expanded.Clear(); expanded.UnionWith(ids); Changed?.Invoke();
+        }
         public void ToggleExhibit(string id)
         {
             if (!catalog.exhibits.Any(item => item.exhibitId == id)) throw new ArgumentException("Unknown exhibit.", nameof(id));

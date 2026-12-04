@@ -1,6 +1,6 @@
 # Planned acceptance criteria
 
-These define final acceptance requirements. [I3 verification](../testing/I3_MUSEUM_UI.md) records the original Museum UI checks; [I4 verification](../testing/I4_CONTENT.md) records subsequent content integration checks. [Historical research](../../content/sources/HISTORICAL_SOURCES.md) supplies text provenance, not asset clearance. Complete acceptance still requires the listed manual/device checks, asset verification, and unimplemented scene flow/AR features. See [architecture](../architecture/ARCHITECTURE.md) and the [catalog](../../content/catalog/museum_catalog.json).
+These define final acceptance requirements. [I3 verification](../testing/I3_MUSEUM_UI.md) records the original Museum UI checks; [I4 verification](../testing/I4_CONTENT.md) records content integration; [I6 verification](../testing/I6_NAVIGATION.md) records navigation and simulated lifecycle checks. [Historical research](../../content/sources/HISTORICAL_SOURCES.md) supplies text provenance, not asset clearance. Complete acceptance still requires manual/device checks, asset verification and remaining AR features. See [architecture](../architecture/ARCHITECTURE.md) and the [catalog](../../content/catalog/museum_catalog.json).
 
 For each executed criterion, record build identifier, Unity/package versions, device and Android version, prerequisites, steps, expected/observed results, and evidence in `docs/testing/`. Mark each result Pass, Fail, or Blocked; do not infer runtime success from catalog validation.
 
@@ -13,6 +13,9 @@ For each executed criterion, record build identifier, Unity/package versions, de
 | CAT-03 | Select each pavilion filter: cryptography shows ENC-01/02, early-computing shows EAR-01/02, personal-computing shows PC-01/02/03/04. Restore the full catalog and verify all eight entries. Pavilion order follows `displayOrder`. |
 | CAT-04 | Expand and collapse each entry. Display its associated verified metadata without mixing content from another entry; controls remain usable in portrait on S21. |
 | CAT-05 | Select each exhibit and enter ARExperience. The selected identity is correct; return to Museum and select another exhibit without retaining the previous active model. |
+| CAT-06 | Return from AR: restore pavilion, every expanded card and exact stopped scroll offset at the same viewport. With a changed viewport, restore proportional scroll within valid bounds. |
+| CAT-07 | Tap entry/Back repeatedly, including during scene loading and provider availability checks. Only one transition runs; Back waits for safe cleanup. No duplicate persistent coordinators, scene UI, XR objects or event listeners survive repeated round trips. |
+| CAT-08 | Try an invalid/case-mismatched selection, unavailable mapping, missing scene, load failure or missing AR dependency. Show local guidance; preserve the catalog or recover to it. Cleanup failure keeps AR closed to startup and offers a Back retry. |
 
 ## Image tracking
 

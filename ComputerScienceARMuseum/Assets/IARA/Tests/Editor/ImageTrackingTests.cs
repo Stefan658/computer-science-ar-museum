@@ -5,6 +5,7 @@ using System.Linq;
 using Iara.Application;
 using Iara.AR;
 using Iara.Content;
+using Iara.Presentation;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -152,7 +153,7 @@ namespace Iara.Tests
             yield return new EnterPlayMode(); yield return null; yield return null;
             var controller = UnityEngine.Object.FindFirstObjectByType<ArTrackingController>();
             Assert.That(controller.State, Is.Not.Null); Assert.That(controller.Visualization.activeSelf, Is.False);
-            var label = UnityEngine.Object.FindFirstObjectByType<TMP_Text>();
+            var label = UnityEngine.Object.FindFirstObjectByType<ArStatusHud>().StatusLabel;
             var now = Time.realtimeSinceStartupAsDouble;
             foreach (var record in Catalog().exhibits)
             {

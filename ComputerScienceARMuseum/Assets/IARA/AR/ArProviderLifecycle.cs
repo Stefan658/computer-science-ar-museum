@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using Iara.Application;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
@@ -17,6 +18,7 @@ namespace Iara.AR
         public void ConfigureInput(ARInputManager input) { inputManager = input; }
         private ArLifecycleCoordinator injectedCoordinator;
         private ArLifecycleCoordinator.Request request;
+        private ArLifecycleCoordinator.Request lastReleased;
         private bool started;
         public string InitializationError { get; private set; }
         public void Configure(ARSession value, ARTrackedImageManager imageManager, ARCameraManager camera,
@@ -52,7 +54,8 @@ namespace Iara.AR
             { controller.SetProviderStatus("The configured AR provider requires Android."); return; }
             var coordinator = injectedCoordinator ?? ArLifecycleRunner.Coordinator;
             request = coordinator.Acquire(
-                () => this != null && isActiveAndEnabled && controller != null && controller.IsReady && !string.IsNullOrEmpty(ExhibitSelection.ExhibitId),
+                () => this != null && isActiveAndEnabled && controller != null && controller.IsReady && !string.IsNullOrEmpty(ExhibitSelection.ExhibitId)
+                    && (SceneNavigationCoordinator.Instance == null || SceneNavigationCoordinator.Instance.CanStartAr),
                 EnableComponents, DisableComponents,
                 message => { if (this != null && isActiveAndEnabled && controller != null) controller.SetProviderStatus(message); });
         }
@@ -73,9 +76,19 @@ namespace Iara.AR
         private void OnDisable()
         {
             ExhibitSelection.Changed -= OnSelectionChanged;
+            if (request != null) lastReleased = request;
             request?.Release();
             request = null;
             DisableComponents();
+        }
+        public IEnumerator ReleaseAndWait()
+        {
+            var pending = request ?? lastReleased;
+            enabled = false;
+            pending?.Release();
+            while (pending != null && !pending.Completed) yield return null;
+            if (pending?.CleanupError != null)
+                throw new InvalidOperationException("Native AR cleanup failed. Restart the application before entering AR again.", pending.CleanupError);
         }
     }
 }

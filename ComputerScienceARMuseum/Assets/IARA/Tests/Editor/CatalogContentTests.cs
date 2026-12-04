@@ -142,7 +142,7 @@ namespace Iara.Tests
                 { StringAssert.Contains(source.title, detail); StringAssert.Contains(source.publisher, detail); }
                 foreach (var note in record.editorialNotes) StringAssert.Contains(note.text, detail);
                 StringAssert.Contains("Sources (stored offline)", detail);
-                StringAssert.Contains("3D models, AR exploration and educational demonstrations are not available yet.", detail);
+                StringAssert.Contains("Final 3D models, gestures and educational demonstrations are not available yet.", detail);
                 Assert.That(card.ArActionEnabled, Is.False);
             }
             LogAssert.NoUnexpectedReceived();

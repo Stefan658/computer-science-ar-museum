@@ -22,13 +22,14 @@ namespace Iara.Presentation
         public Button ToggleButton => toggle;
         public bool Expanded => expandedBody.activeSelf;
         public bool ArActionEnabled => viewInAr.interactable;
+        public Button ArActionButton => viewInAr;
 
         public void Configure(TMP_Text id, TMP_Text heading, TMP_Text shortText, TMP_Text detailText,
             TMP_Text actionText, Button expand, Button ar, GameObject body)
         { identifier = id; title = heading; summary = shortText; details = detailText; toggleLabel = actionText;
             toggle = expand; viewInAr = ar; expandedBody = body; }
 
-        public void Bind(ExhibitRecord exhibit, bool expanded, Action onToggle)
+        public void Bind(ExhibitRecord exhibit, bool expanded, Action onToggle, Action onViewAr = null, bool arAvailable = false)
         {
             ExhibitId = exhibit.exhibitId;
             identifier.text = exhibit.exhibitId + " / " + exhibit.yearLabel;
@@ -44,11 +45,14 @@ namespace Iara.Presentation
                 AddSection(sections, note.kind == "simplification" ? "Educational simplification" : note.kind == "uncertainty" ? "Uncertainty" : "Scope note", note.text);
             var references = exhibit.sources.Select((source, index) => "[" + (index + 1) + "] " + source.publisher + ": " + source.title);
             AddSection(sections, "Sources (stored offline)", string.Join("\n", references));
-            AddSection(sections, "Availability", "3D models, AR exploration and educational demonstrations are not available yet.");
+            AddSection(sections, "Availability", "Final 3D models, gestures and educational demonstrations are not available yet.");
             details.text = sections.Count == 0 ? "Historical details are not yet available in this draft catalog." : string.Join("\n\n", sections);
             expandedBody.SetActive(expanded);
             toggleLabel.text = expanded ? "Close details  -" : "Explore details  +";
-            viewInAr.interactable = false;
+            viewInAr.interactable = arAvailable && onViewAr != null;
+            viewInAr.GetComponentInChildren<TMP_Text>().text = viewInAr.interactable ? "View in AR / diagnostic" : "AR unavailable";
+            viewInAr.onClick.RemoveAllListeners();
+            if (onViewAr != null) viewInAr.onClick.AddListener(() => onViewAr());
             toggle.onClick.RemoveAllListeners();
             toggle.onClick.AddListener(() => onToggle());
         }
